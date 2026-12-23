@@ -1,10 +1,14 @@
 name: CI
 
+permissions:
+  contents: read
+
 on:
   pull_request:
   push:
     branches:
       - "?.x"
+      - "ci/**"
       - "renovate/*"
 
 env:
@@ -76,14 +80,13 @@ jobs:
         run: "vendor/bin/phpunit"
 
       - name: "Gather base branch for diff"
-        if: "${{ github.event_name == 'pull_request' && matrix.code-coverage != 'none' }}"
-        run: "git fetch origin --no-tags --prune --depth=1 ${{ github.base_ref }} ${{ github.event.pull_request.base.sha }}"
+        if: "${{ matrix.code-coverage != 'none' }}"
+        run: "git fetch https://github.com/openspout/openspout --no-tags --depth=1 bbda0e3b10d717aa4851e1a4a8402bae9b36e546:refs/remotes/origin/base"
 
       - name: "Infection on DIFF"
-        if: "${{ github.event_name == 'pull_request' && matrix.code-coverage != 'none' }}"
-        continue-on-error: true
+        if: "${{ matrix.code-coverage != 'none' }}"
         timeout-minutes: 10
-        run: "vendor/bin/infection --ansi --threads=$(nproc) --skip-initial-tests --coverage=coverage --git-diff-lines --git-diff-base=origin/${{ github.base_ref }} --show-mutations --verbose --ignore-msi-with-no-mutations --min-msi=100"
+        run: "vendor/bin/infection --ansi --threads=$(nproc) --skip-initial-tests --coverage=coverage --git-diff-lines --git-diff-base=origin/base --show-mutations --verbose --ignore-msi-with-no-mutations --min-msi=100"
 
   coding-standards:
     name: "Coding Standards"
