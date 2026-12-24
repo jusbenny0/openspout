@@ -43,13 +43,25 @@ final readonly class CellReference
         );
 
         if (null !== $this->sheetName) {
-            $escapedSheet = str_contains($this->sheetName, ' ')
-                ? "'".$this->sheetName."'"
-                : $this->sheetName;
-
-            return $escapedSheet.'!'.$reference;
+            return self::formatSheetName($this->sheetName).'!'.$reference;
         }
 
         return $reference;
+    }
+
+    /**
+     * Quotes a sheet name when required by Excel formula syntax (doubling any
+     * single quotes inside) and escapes it for XML element text content.
+     */
+    private static function formatSheetName(string $sheetName): string
+    {
+        $needsQuotes = 1 !== preg_match('/^[\p{L}_][\p{L}\p{N}_.]*$/Du', $sheetName)
+            || 1 === preg_match('/^(?:[a-z]{1,3}\d+$|rc?\d|c\d|(?:rc?|c|true|false)$)/i', $sheetName);
+
+        $formatted = $needsQuotes
+            ? "'".str_replace("'", "''", $sheetName)."'"
+            : $sheetName;
+
+        return htmlspecialchars($formatted, ENT_XML1 | ENT_DISALLOWED | ENT_SUBSTITUTE, 'UTF-8');
     }
 }
