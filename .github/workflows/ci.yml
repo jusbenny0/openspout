@@ -6,6 +6,7 @@ on:
     branches:
       - "?.x"
       - "renovate/*"
+      - "ci/xlsx-formula-result-whitespace"
 
 env:
   INI_VALUES: zend.assertions=1,error_reporting=-1
